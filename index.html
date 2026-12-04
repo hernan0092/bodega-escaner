@@ -364,11 +364,11 @@ function pintarPanel() {
   $('cFalta').textContent = (sacables.length - hechos).toLocaleString('es-CL');
 
   const pend = pendientesPorUbicacion();
-  $('contUbic').textContent = pend.length ? pend.length + ' ubicaciones' : '';
+  $('contUbic').textContent = !pend.length ? '' : (pend.length > 5 ? 'las 5 con mas pendientes, de ' + pend.length : pend.length + ' ubicaciones');
   const ul = $('listaUbic');
   if (!pend.length) { ul.innerHTML = '<li class="vacio">Todo listo: no quedan envíos por sacar</li>'; return; }
   ul.innerHTML = '';
-  pend.slice(0, 25).forEach(([u, n], i) => {
+  pend.slice(0, 5).forEach(([u, n], i) => {
     const li = document.createElement('li');
     if (i === 0) li.className = 'lider';
     const a = document.createElement('span'); a.textContent = u;
