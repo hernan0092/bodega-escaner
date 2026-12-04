@@ -183,11 +183,11 @@ const $ = id => document.getElementById(id);
 let base = null, mapa = null, marcas = {}, registro = [], sonido = true;
 let flujo = null, detector = null, ocupado = false, ultimo = { cod:'', t:0 };
 
-const TONOS = { 'A DOMICILIO':'dom', 'PLAZO CUMPLIDO':'plazo', 'PENDIENTE DE AVISO':'alto' };
-const SACAR = { 'A DOMICILIO':1, 'PLAZO CUMPLIDO':1 };     // las acciones que mueven envío
+const TONOS = { 'A DOMICILIO':'dom', 'PLAZO CUMPLIDO':'plazo', 'PENDIENTE DE AVISO':'alto', 'DESPACHAR':'dom' };
+const SACAR = { 'A DOMICILIO':1, 'PLAZO CUMPLIDO':1, 'DESPACHAR':1 };     // las acciones que mueven envío
 let PRONUNCIA = { 'A DOMICILIO':'a domicilio', 'PLAZO CUMPLIDO':'plazo cumplido',
                   'PENDIENTE DE AVISO':'pendiente de aviso', 'NO ESTA EN LA LISTA':'no está en la lista',
-                  'UBICACION LISTA':'ubicación lista' };
+                  'UBICACION LISTA':'ubicación lista', 'DESPACHAR':'despachar' };
 
 const normalizar = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 const hora = d => d.toLocaleString('es-CL', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
