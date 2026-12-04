@@ -167,8 +167,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--marca);outline-
   <div><b id="cFalta">0</b><small>Pendientes</small></div>
 </div>
 
-<h2>Ubicaciones por sacar <em id="contUbic"></em></h2>
-<ul class="ubicaciones" id="listaUbic"><li class="vacio">Sin base cargada</li></ul>
+<h2>Por despachar <em id="contDesp"></em></h2>
+<ul class="ubicaciones" id="listaDesp"><li class="vacio">Sin base cargada</li></ul>
+<h2>Por devolver <em id="contDevo"></em></h2>
+<ul class="ubicaciones" id="listaDevo"><li class="vacio">Sin base cargada</li></ul>
 
 <h2>Cierre</h2>
 <div class="acciones">
@@ -301,22 +303,62 @@ function indexar() {
 function accionDe(it) { return base.ac[it[2]] || ''; }
 function hayQueSacar(it) { return !!SACAR[accionDe(it)]; }
 
-function pendientesPorUbicacion() {
+function pendientesPorUbicacion(filtro) {
   const cuenta = new Map();
   base.it.forEach(it => {
     if (!hayQueSacar(it)) return;
     if (marcas[it[0]]) return;
+    if (filtro && !filtro(accionDe(it))) return;
     const u = base.ub[it[1]] || '(sin ubicación)';
     cuenta.set(u, (cuenta.get(u) || 0) + 1);
   });
   return [...cuenta.entries()].sort((a, b) => b[1] - a[1]);
 }
+
+/* Cada lista con su propio top: si no, los 3.300 por devolver tapan
+   siempre a los 430 por despachar. */
+const LISTAS = [
+  { id: 'Desp', filtro: a => a.indexOf('DESPACHAR') >= 0 },
+  { id: 'Devo', filtro: a => a.indexOf('DESPACHAR') < 0 }
+];
+const TOP_UBIC = 5;
+
+function pintarLista(sufijo, pend) {
+  const ul = document.getElementById('lista' + sufijo);
+  const cont = document.getElementById('cont' + sufijo);
+  if (!ul) return;
+  if (cont) cont.textContent = !pend.length ? '' :
+    (pend.length > TOP_UBIC
+      ? 'las ' + TOP_UBIC + ' con más pendientes, de ' + pend.length
+      : pend.length + (pend.length === 1 ? ' ubicación' : ' ubicaciones'));
+  if (!pend.length) {
+    ul.innerHTML = '<li class="vacio">No quedan envíos por sacar</li>';
+    return;
+  }
+  ul.innerHTML = '';
+  pend.slice(0, TOP_UBIC).forEach(([u, n], i) => {
+    const li = document.createElement('li');
+    if (i === 0) li.className = 'lider';
+    const a = document.createElement('span'); a.textContent = u;
+    const c = document.createElement('span'); c.className = 'n'; c.textContent = n;
+    li.append(a, c); ul.append(li);
+  });
+  if (pend.length > TOP_UBIC) {
+    const li = document.createElement('li'); li.className = 'vacio';
+    li.textContent = 'y ' + (pend.length - TOP_UBIC) + ' ubicaciones más';
+    ul.append(li);
+  }
+}
 function pintarPanel() {
   $('totalEscaneos').textContent = registro.length ? registro.length + ' escaneos' : '';
   if (!base) {
     $('cTotal').textContent = $('cHechos').textContent = $('cFalta').textContent = '0';
-    $('listaUbic').innerHTML = '<li class="vacio">Sin base cargada</li>';
-    $('contUbic').textContent = ''; return;
+    ['Desp', 'Devo'].forEach(s => {
+      const u = document.getElementById('lista' + s);
+      const c = document.getElementById('cont' + s);
+      if (u) u.innerHTML = '<li class="vacio">Sin base cargada</li>';
+      if (c) c.textContent = '';
+    }); return;
   }
   const sacables = base.it.filter(hayQueSacar);
   const hechos = sacables.filter(it => marcas[it[0]]).length;
@@ -324,23 +366,7 @@ function pintarPanel() {
   $('cHechos').textContent = hechos.toLocaleString('es-CL');
   $('cFalta').textContent = (sacables.length - hechos).toLocaleString('es-CL');
 
-  const pend = pendientesPorUbicacion();
-  $('contUbic').textContent = !pend.length ? '' : (pend.length > 5 ? 'las 5 con mas pendientes, de ' + pend.length : pend.length + ' ubicaciones');
-  const ul = $('listaUbic');
-  if (!pend.length) { ul.innerHTML = '<li class="vacio">Todo listo: no quedan envíos por sacar</li>'; return; }
-  ul.innerHTML = '';
-  pend.slice(0, 5).forEach(([u, n], i) => {
-    const li = document.createElement('li');
-    if (i === 0) li.className = 'lider';
-    const a = document.createElement('span'); a.textContent = u;
-    const c = document.createElement('span'); c.className = 'n'; c.textContent = n;
-    li.append(a, c); ul.append(li);
-  });
-  if (pend.length > 25) {
-    const li = document.createElement('li'); li.className = 'vacio';
-    li.textContent = 'y ' + (pend.length - 25) + ' ubicaciones más';
-    ul.append(li);
-  }
+    LISTAS.forEach(L => pintarLista(L.id, pendientesPorUbicacion(L.filtro)));
 }
 
 /* ---------- búsqueda ---------- */
