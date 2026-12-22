@@ -318,8 +318,8 @@ function pendientesPorUbicacion(filtro) {
 /* Cada lista con su propio top: si no, los 3.300 por devolver tapan
    siempre a los 430 por despachar. */
 const LISTAS = [
-  { id: 'Desp', filtro: a => a.indexOf('DESPACHAR') >= 0 },
-  { id: 'Devo', filtro: a => a.indexOf('DESPACHAR') < 0 }
+  { id: 'Desp', filtro: a => a.indexOf('DESPACH') >= 0 },
+  { id: 'Devo', filtro: a => a.indexOf('DESPACH') < 0 }
 ];
 const TOP_UBIC = 5;
 
